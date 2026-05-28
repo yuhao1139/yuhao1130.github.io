@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus in Malaysian Agrotech: Oil Palm Yield Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen p-6">
+
+    <div class="max-w-5xl mx-auto bg-white rounded-xl shadow-md overflow-hidden p-8 border border-gray-100">
+        <header class="mb-8 border-b border-gray-200 pb-4">
+            <span class="text-xs font-semibold uppercase tracking-wider text-green-600 bg-green-50 px-3 py-1 rounded-full">SFA: Agrotechnology Application</span>
+            <h1 class="text-3xl font-bold text-gray-900 mt-2">Optimizing Malaysian Oil Palm Yields Using Derivatives</h1>
+            <p class="text-gray-600 mt-1">Interactive calculus simulation for <em>Elaeis guineensis</em> Fresh Fruit Bunch (FFB) accumulation.</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="md:col-span-2 bg-gradient-to-br from-emerald-900 to-green-800 text-emerald-50 rounded-lg p-6 shadow-inner">
+                <h2 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                    🌱 The Bioscience Problem
+                </h2>
+                <p class="text-sm leading-relaxed mb-3">
+                    In Malaysian agrotechnology, tracking the Fresh Fruit Bunch (FFB) yield profile is vital for economic forecasting and fertilizer management. Yields follow a sigmoidal (S-shaped) curve: slow starts, rapid growth during prime maturity, and a eventual plateau. 
+                </p>
+                <p class="text-sm leading-relaxed">
+                    By calculating the <strong>first derivative $f'(x)$</strong>, we discover the exact <em>rate of change</em> of production. This tells us precisely when the tree is working hardest, allowing agronomists to time peak nutrient injections.
+                </p>
+                <div class="mt-4 text-xs text-emerald-300 italic border-t border-emerald-700 pt-2">
+                    Data baseline adapted from: <strong>Malaysian Palm Oil Board (MPOB) Yield Profile Guidelines</strong>.
+                </div>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-lg p-6 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3">Mathematical Models</h3>
+                    <div class="mb-4">
+                        <span class="block text-xs font-semibold text-gray-400">Cumulative Yield Function $f(x)$</span>
+                        <div class="bg-mono p-2 bg-gray-900 text-green-400 rounded text-sm font-mono mt-1 shadow-sm">
+                            f(x) = -0.05x³ + 1.05x² - 3.5x + 4
+                        </div>
+                        <span class="text-xs text-gray-500 italic mt-0.5 block">Yield in Tonnes per Hectare (t/ha)</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs font-semibold text-gray-400">Rate of Change Derivative $f'(x)$</span>
+                        <div class="bg-mono p-2 bg-gray-900 text-amber-400 rounded text-sm font-mono mt-1 shadow-sm">
+                            f'(x) = -0.15x² + 2.1x - 3.5
+                        </div>
+                        <span class="text-xs text-gray-500 italic mt-0.5 block">Growth Rate in t/ha per Year</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-8">
+            <div class="flex justify-between items-center mb-2 px-2">
+                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Visualization Plot</span>
+                <span class="text-xs text-gray-500 bg-white px-2 py-1 rounded shadow-xs border border-gray-100">💡 Click any point on the chart lines to analyze</span>
+            </div>
+            <div class="relative h-96 w-full">
+                <canvas id="yieldChart"></canvas>
+            </div>
+        </div>
+
+        <div id="analysisBox" class="bg-amber-50 border border-amber-200 rounded-xl p-6 transition-all duration-300 hidden">
+            <div class="flex items-start gap-4">
+                <div class="bg-amber-500 text-white p-3 rounded-lg font-bold text-xl min-w-[65px] text-center shadow-md">
+                    Year <span id="outYear">5</span>
+                </div>
+                <div class="flex-1">
+                    <h4 class="text-lg font-bold text-gray-900 mb-2">Calculus Field Breakdown</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-3">
+                        <div class="bg-white p-3 rounded border border-amber-100">
+                            <span class="block text-xs font-semibold text-gray-500">Cumulative Yield $f(x)$</span>
+                            <span class="text-xl font-bold text-emerald-700" id="outYield">12.50</span> <span class="text-xs text-gray-500">t/ha</span>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-amber-100">
+                            <span class="block text-xs font-semibold text-gray-500">Instantaneous Growth Rate $f'(x)$</span>
+                            <span class="text-xl font-bold text-amber-700" id="outRate">3.25</span> <span class="text-xs text-gray-500">t/ha/year</span>
+                        </div>
+                    </div>
+                    <div class="bg-amber-100/50 p-3 rounded border border-amber-200 text-sm text-gray-700">
+                        <strong>🌾 Agrotechnologist Interpretation:</strong> <span id="outInterpretation">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mathematical Functions
+        // f(x) = -0.05x^3 + 1.05x^2 - 3.5x + 4
+        function getYield(x) {
+            return (-0.05 * Math.pow(x, 3)) + (1.05 * Math.pow(x, 2)) - (3.5 * x) + 4;
+        }
+
+        // f'(x) = -0.15x^2 + 2.1x - 3.5
+        function getRateOfChange(x) {
+            return (-0.15 * Math.pow(x, 2)) + (2.1 * x) - 3.5;
+        }
+
+        // Generate dynamic dataset for years 2 to 12 (Oil palm production window)
+        const yearsData = [];
+        const yieldData = [];
+        const rateData = [];
+
+        for (let x = 2; x <= 12; x += 0.5) {
+            yearsData.push(x);
+            yieldData.push(getYield(x).toFixed(2));
+            rateData.push(getRateOfChange(x).toFixed(2));
+        }
+
+        // Setup Chart.js
+        const ctx = document.getElementById('yieldChart').getContext('2d');
+        const yieldChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: yearsData,
+                datasets: [
+                    {
+                        label: 'Cumulative FFB Yield f(x) (t/ha)',
+                        data: yieldData,
+                        borderColor: '#059669', // Emerald 600
+                        backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.3,
+                        yAxisID: 'y',
+                    },
+                    {
+                        label: "Production Rate f'(x) (t/ha/year)",
+                        data: rateData,
+                        borderColor: '#d97706', // Amber 600
+                        backgroundColor: 'rgba(217, 119, 6, 0.05)',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        tension: 0.3,
+                        yAxisID: 'y1',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Palm Age (Years Since Planting)',
+                            font: { weight: 'bold' }
+                        }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'Total Weight Yield (t/ha)',
+                            font: { weight: 'bold', color: '#059669' }
+                        },
+                        min: 0,
+                        max: 30
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Rate of Growth (t/ha/year)',
+                            font: { weight: 'bold', color: '#d97706' }
+                        },
+                        min: -1,
+                        max: 5,
+                        grid: {
+                            drawOnChartArea: false // only want the grid lines for one axis
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                // Trigger action when user clicks anywhere on the canvas chart lines
+                onClick: (e) => {
+                    const points = yieldChart.getElementsAtEventForMode(e, 'nearest', { intersect: false }, true);
+                    if (points.length) {
+                        const firstPoint = points[0];
+                        const selectedYear = yieldChart.data.labels[firstPoint.index];
+                        updateAnalysis(selectedYear);
+                    }
+                }
+            }
+        });
+
+        // Function to update user interface analysis dynamically
+        function updateAnalysis(year) {
+            const currentYield = getYield(year);
+            const currentRate = getRateOfChange(year);
+            
+            document.getElementById('outYear').innerText = year;
+            document.getElementById('outYield').innerText = currentYield.toFixed(2);
+            document.getElementById('outRate').innerText = currentRate.toFixed(2);
+
+            let interpretation = "";
+            
+            if (year < 4) {
+                interpretation = `At year ${year}, this is a young, immature palm grove. The production rate is small (${currentRate.toFixed(2)} t/ha/year) because canopy development is just beginning. Focus on weed control and basic field structural maintenance.`;
+            } else if (year >= 4 && year <= 7) {
+                interpretation = `At year ${year}, the plantation is entering its high-growth exponential phase! Notice how the derivative $f'(x)$ peaks around year 7. Growth is accelerating aggressively. This is the critical window to maximize potassium/nitrogen fertilizer inputs to support heavy bunch formation.`;
+            } else if (year > 7 && year <= 10) {
+                interpretation = `At year ${year}, the plantation has hit prime maturity. Total yields are still rising beautifully, but notice that the rate of change $f'(x)$ is starting to decline. This means the growth acceleration has slowed down, shifting into steady-state maintenance mode.`;
+            } else {
+                interpretation = `At year ${year}, the palm ecosystem has fully reached a production plateau. The derivative approaches close to zero ($f'(x) \\approx ${currentRate.toFixed(2)}$), meaning yields are stable year-over-year. Focus resources strictly on maintaining established yield rather than forcing acceleration.`;
+            }
+
+            document.getElementById('outInterpretation').innerText = interpretation;
+            
+            // Show box with animation trigger
+            const box = document.getElementById('analysisBox');
+            box.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
